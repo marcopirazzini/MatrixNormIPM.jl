@@ -86,7 +86,9 @@ method. With status `:optimal`, `value ≤ ‖A‖_{p→q} ≤ upper` and `(uppe
 
 * `solver`: `:approxchol` (Laplacians.jl, default) or `:cholesky` (CHOLMOD), for the SDD
   system of each Newton step.
-* `cheb_steps = 0`: Chebyshev iterations on top of approxchol (0 = one application).
+* `cheb_steps = 1`: Chebyshev iterations on top of approxchol: `k ≥ 1` gives k+1 factor
+  applications per solve plus a Lanczos spectrum estimate per Newton step; `0` = a single
+  application (cheapest per step, but many more Newton steps when p = q).
 * `split = 0`: approxchol edge splitting (more accurate, more expensive).
 * `max_iter = 200`, `time_limit = Inf` (seconds).
 * `centrality = 0.9`: move the barrier target once the Newton decrement is ≤ this.
@@ -103,7 +105,7 @@ method. With status `:optimal`, `value ≤ ‖A‖_{p→q} ≤ upper` and `(uppe
   `lanczos_every = 1`.
 """
 function pqnorm(A::AbstractMatrix, p::Real, q::Real; tol::Real=1e-6,
-                solver::Symbol=:approxchol, cheb_steps::Integer=0, split::Integer=0,
+                solver::Symbol=:approxchol, cheb_steps::Integer=1, split::Integer=0,
                 max_iter::Integer=200, time_limit::Real=Inf, centrality::Real=0.9,
                 barrier_growth::Real=20.0, step_fraction::Real=0.99, polish::Integer=1,
                 verbose::Bool=false, callback=nothing, opts::NamedTuple=(;))
@@ -155,7 +157,7 @@ function pqnorm(A::AbstractMatrix, p::Real, q::Real; tol::Real=1e-6,
     edge_terms!(ew, P, x) || error("analytic center infeasible (should not happen)")
     sys = NewtonSystem(P; solver, cheb_steps, split, lanczos_steps=o.lanczos_steps,
                        lanczos_every=o.lanczos_every)
-    # adaptive inner accuracy (opts.adaptive_cheb): cheb_steps 0 → 1 → 2 → 4 … ≤ cheb_max
+    # adaptive inner accuracy (opts.adaptive_cheb): cheb_steps doubles (0 → 1 → 2 → 4 …) up to cheb_max
     escalate_ok(sys) = o.adaptive_cheb && solver === :approxchol && sys.cheb_steps < o.cheb_max
     slow_steps = 0                                # centering steps since the last target / escalation
     function escalate!(sys)

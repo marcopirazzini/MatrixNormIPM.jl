@@ -41,7 +41,8 @@ r.status   # :optimal on success
 ```
 
 `pqnorm(A, p)` computes ‖A‖_{p→p}. By default each Newton step is solved with the
-approximate Laplacian solver from [Laplacians.jl](https://github.com/danspielman/Laplacians.jl).
+approximate Laplacian solver from [Laplacians.jl](https://github.com/danspielman/Laplacians.jl),
+refined by one Chebyshev step (`cheb_steps=1`; `cheb_steps=0` uses a single application).
 Pass `solver=:cholesky` to use an exact sparse Cholesky instead. See `?pqnorm` for all options.
 
 ## Tests

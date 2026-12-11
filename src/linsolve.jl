@@ -50,7 +50,7 @@ function _nzindex(A::SparseMatrixCSC, r::Int, c::Int)
     return rng[k]
 end
 
-function NewtonSystem(P::Problem; solver::Symbol=:approxchol, cheb_steps::Integer=0,
+function NewtonSystem(P::Problem; solver::Symbol=:approxchol, cheb_steps::Integer=1,
                       split::Integer=0, lanczos_steps::Integer=6, lanczos_every::Integer=1)
     lanczos_steps >= 2 || throw(ArgumentError("lanczos_steps must be ≥ 2, got $lanczos_steps"))
     m, n, s = P.m, P.n, P.s
